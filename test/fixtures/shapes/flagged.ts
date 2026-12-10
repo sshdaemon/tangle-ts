@@ -57,3 +57,33 @@ export async function uploadArchive(url: string) {
   });
   return uploaded && size;
 }
+
+interface Order { id: string; customerId: string; total: number }
+interface Refund { orderId: string; amount: number }
+
+// Searches of an outer list keyed on the loop's element.
+export function orderLines(orders: Order[], refunds: Refund[], customers: { id: string; name: string }[]) {
+  return orders.map((order) => {
+    const refund = refunds.find((r) => r.orderId === order.id); // hit: tangle/lookup-in-loop
+    const owed = refunds.filter(({ orderId }) => orderId === order.id).reduce((sum, r) => sum + r.amount, 0); // hit: tangle/lookup-in-loop
+    const { customerId } = order;
+    const customer = customers.find((c) => customerId === c.id && c.name !== ''); // hit: tangle/lookup-in-loop
+    return { refund, owed, customer };
+  });
+}
+
+export class Ledger {
+  private readonly refunds: Refund[] = [];
+
+  unrefunded(orders: Order[]) {
+    const out: Order[] = [];
+    for (const order of orders) {
+      if (!this.refunds.some(function (r) { return r.orderId == order.id; })) out.push(order); // hit: tangle/lookup-in-loop
+    }
+    return out;
+  }
+
+  pairs(groups: Order[][]) {
+    return groups.flatMap((group) => group.map((order) => this.refunds.findIndex((r) => r.orderId === order.id))); // hit: tangle/lookup-in-loop
+  }
+}

@@ -1,11 +1,13 @@
 import ts from 'typescript';
 import { isFunctionLike } from './functions.ts';
 import type { FunctionLike } from './functions.ts';
+import { loopLookups } from './lookups.ts';
 import type { Diagnostic } from './oxlint.ts';
 
 export const SELECTOR_PARAMETER = 'tangle/selector-parameter';
 export const OPTIONS_CALLBACK = 'tangle/callback-in-options';
 export const CLOSURE_RESULT = 'tangle/result-out-of-closure';
+export const LOOKUP_IN_LOOP = 'tangle/lookup-in-loop';
 
 /** API-shape smells in one file, found from its syntax alone. */
 export function shapeDiagnostics(file: string, text: string): Diagnostic[] {
@@ -36,6 +38,7 @@ export function shapeDiagnostics(file: string, text: string): Diagnostic[] {
     ts.forEachChild(node, visit);
   };
   visit(sf);
+  for (const l of loopLookups(sf)) report(LOOKUP_IN_LOOP, l.call, `\`${l.search}\` searches the whole list again for every element of \`${l.loop}\`; index it once before the loop (a Map or a grouping) and look up by key.`, [l.head]);
   return out;
 }
 
