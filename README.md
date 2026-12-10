@@ -30,6 +30,10 @@ Shape (every hit on a changed line, or on a line that makes the shape such as a 
 - `tangle/callback-in-options`: an optional callback mixed into an options object with other options. A required callback, as in an execute-around method, is fine. With an interface or type alias in the same file, adding the callback there counts as a change to the method.
 - `tangle/result-out-of-closure`: a `let` assigned inside a callback passed to an awaited call, to get a result out. Return it from the callback instead. Accumulators and event handlers are fine.
 
+Performance (every hit on a changed line, or when the loop's head changed, `low`, category `performance`; found from the syntax like the shapes):
+
+- `tangle/lookup-in-loop`: `others.find((o) => o.id === item.id)` inside a loop over `items`, or the same with `filter`, `some`, `every` or `findIndex`. The outer list is searched again for every element; build a Map or a grouping once before the loop and look up by key. A search of the element's own data, of a list built inside the loop, or one that does not use the loop's element is fine. tangle cannot see list sizes, so a small list may be fine too.
+
 ## Use
 
 ```bash
