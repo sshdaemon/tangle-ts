@@ -127,3 +127,32 @@ export async function accumulate(items: string[]) {
 }
 
 declare function forEachPage(run: (page: string[]) => Promise<unknown>): Promise<void>;
+
+interface Line { id: string; parentId: string; parts: { id: string }[] }
+
+export function lookups(lines: Line[], limit: number) {
+  const byId = new Map(lines.map((l) => [l.id, l]));
+  return lines.map((line) => {
+    // A Map lookup, and a search of the element's own list.
+    const parent = byId.get(line.parentId);
+    const part = line.parts.find((p) => p.id === line.id);
+    // A list built inside the loop.
+    const local = [line];
+    const self = local.find((l) => l.id === line.id);
+    // No key from the loop's element: the same search every time, not a keyed lookup.
+    const first = lines.find((l) => l.parentId === '');
+    const big = lines.filter((l) => l.parts.length > limit);
+    // A comparison that is not equality.
+    const later = lines.filter((l) => l.id > line.id);
+    // A named predicate: nothing to read.
+    const same = lines.find(isRoot);
+    return { parent, part, self, first, big, later, same };
+  });
+}
+
+// A search outside any loop.
+export function findLine(lines: Line[], id: string) {
+  return lines.find((l) => l.id === id);
+}
+
+declare function isRoot(line: Line): boolean;

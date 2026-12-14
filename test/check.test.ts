@@ -329,3 +329,15 @@ test('a body that starts branching on a flag, or an await added before a call, c
   const hit = ['tangle/result-out-of-closure src/reshaped.ts:4:5'];
   assert.deepEqual([await at(closure, 2), await at(closure, 3), await at(closure, 6)], [hit, hit, []]);
 });
+
+test('a lookup in a loop is a low performance finding, reported when the search or the loop head changes', async () => {
+  const text = 'export function f(a: { id: string }[], b: { id: string }[]) {\n  return a\n    .map((x) =>\n      b.find((y) => y.id === x.id));\n}\n';
+  const at = async (line: number) => {
+    writeFileSync(path.join(repo, 'src/lookup.ts'), text);
+    const list = { repo, base: 'main', head: 'working-tree', files: [{ path: 'src/lookup.ts', status: 'modified' as const, ranges: [{ start: line, end: line }] }] };
+    const report = await check({ list, repoKey: 'fixture', config: DEFAULTS, compare: false, out, command: 'test', version: '0', log: () => {} });
+    return report.findings.map((f) => [f.rule, f.severity, f.category, f.where]);
+  };
+  const hit = [['tangle/lookup-in-loop', 'low', 'performance', 'src/lookup.ts:4:7']];
+  assert.deepEqual([await at(4), await at(3), await at(2)], [hit, hit, []]);
+});

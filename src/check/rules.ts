@@ -1,4 +1,4 @@
-import { CLOSURE_RESULT, OPTIONS_CALLBACK, SELECTOR_PARAMETER } from './shapes.ts';
+import { CLOSURE_RESULT, LOOKUP_IN_LOOP, OPTIONS_CALLBACK, SELECTOR_PARAMETER } from './shapes.ts';
 
 /** Thresholds for the size rules, from the tool config. */
 export interface Thresholds {
@@ -22,7 +22,7 @@ export interface Rule {
   /** oxlint rule id, also the name in reports. */
   readonly id: string;
   readonly kind: RuleKind;
-  readonly category: 'complexity' | 'correctness' | 'design';
+  readonly category: 'complexity' | 'correctness' | 'design' | 'performance';
   /** Plain words for the claim in a finding. */
   readonly what: string;
   /** Options passed to oxlint. Scored rules run with a zero limit so every score is known. */
@@ -83,6 +83,7 @@ export const SHAPE_RULES: readonly Rule[] = [
   { id: SELECTOR_PARAMETER, kind: 'shape', category: 'design', what: 'boolean parameter that only picks a branch' },
   { id: OPTIONS_CALLBACK, kind: 'shape', category: 'design', what: 'optional callback mixed into an options bag' },
   { id: CLOSURE_RESULT, kind: 'shape', category: 'design', what: 'result carried out of a callback through an outer `let`' },
+  { id: LOOKUP_IN_LOOP, kind: 'shape', category: 'performance', what: 'outer list searched again for every element of a loop' },
 ];
 
 export function ruleById(id: string): Rule | undefined {
